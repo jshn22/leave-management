@@ -39,6 +39,11 @@ const userSchema = new mongoose.Schema({
     type: Number,
     required: function() { return !this.role || this.role === 'student'; }
   },
+  level: {
+    type: String,
+    enum: ['beginner', 'intermediate', 'advanced'],
+    default: 'beginner'
+  },
   isActive: {
     type: Boolean,
     default: true

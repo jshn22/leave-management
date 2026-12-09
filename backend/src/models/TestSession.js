@@ -20,6 +20,11 @@ const testSessionSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  level: {
+    type: String,
+    enum: ['beginner', 'intermediate', 'advanced'],
+    default: 'beginner'
+  },
   questions: [{
     type: mongoose.Schema.Types.Mixed
   }],

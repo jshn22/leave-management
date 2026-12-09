@@ -384,10 +384,14 @@ export const reportAntiCheat = async (req, res, next) => {
 export const createAITestSession = async (req, res, next) => {
   try {
     const { topic, type, difficulty, numQuestions, duration } = req.body;
+    
+    // Get user's level, default to their profile level or beginner
+    const userLevel = req.user.level || 'beginner';
+    
     const questions = await aiService.generateTest({
       topic,
       type,
-      difficulty,
+      difficulty: difficulty || userLevel, // Use user's level if difficulty not specified
       numQuestions
     });
 
@@ -395,6 +399,7 @@ export const createAITestSession = async (req, res, next) => {
       user: req.user._id,   
       testType: type,       
       roundNumber: 1,
+      level: userLevel,
       questions,           
       duration,
       status: 'not-started'
@@ -402,9 +407,47 @@ export const createAITestSession = async (req, res, next) => {
 
     res.status(201).json({
       success: true,
-      sessionId: session._id
+      sessionId: session._id,
+      level: userLevel
     });
 
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAvailableTests = async (req, res, next) => {
+  try {
+    const userLevel = req.user.level || 'beginner';
+    
+    // Get test sessions matching user's level
+    const tests = await TestSession.find({
+      level: userLevel,
+      status: 'not-started'
+    }).populate('user', 'fullName email');
+
+    res.json({
+      success: true,
+      level: userLevel,
+      tests
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getUserTestHistory = async (req, res, next) => {
+  try {
+    const sessions = await TestSession.find({
+      user: req.user._id,
+      status: 'completed'
+    }).sort({ submittedAt: -1 });
+
+    res.json({
+      success: true,
+      userLevel: req.user.level,
+      sessions
+    });
   } catch (error) {
     next(error);
   }
